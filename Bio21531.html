@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jahanzeb | The Command Center</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap');
+
+        :root {
+            --bg-base: #020203;
+            --bg-surface: rgba(15, 15, 20, 0.4);
+            --bg-surface-hover: rgba(25, 25, 35, 0.6);
+            --primary: #6366f1; /* Vibrant Indigo */
+            --primary-glow: rgba(99, 102, 241, 0.6);
+            --secondary: #0ea5e9; /* Cyan */
+            --accent: #f43f5e; /* Rose red for aggressive elements */
+            --text-main: #ffffff;
+            --text-dim: #94a3b8;
+            --border: rgba(255, 255, 255, 0.08);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            font-family: 'Outfit', sans-serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(99, 102, 241, 0.07), transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(14, 165, 233, 0.07), transparent 40%);
+            background-attachment: fixed;
+        }
+
+        /* --- Animated Background Particles --- */
+        .particles {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            pointer-events: none;
+            z-index: -1;
+            background: url('data:image/svg+xml;utf8,<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="1" fill="rgba(255,255,255,0.1)"/></svg>') repeat;
+            background-size: 30px 30px;
+            animation: moveBackground 20s linear infinite;
+        }
+
+        @keyframes moveBackground {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-30px); }
+        }
+
+        /* --- Floating Music Player --- */
+        .music-player {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: rgba(10, 10, 15, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border);
+            padding: 10px 20px;
+            border-radius: 50px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            z-index: 9999;
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+            animation: float 4s ease-in-out infinite;
+        }
+
+        .music-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.3s;
+        }
+
+        .music-btn:hover {
+            box-shadow: 0 0 15px var(--primary-glow);
+            transform: scale(1.1);
+        }
+
+        .music-visualizer {
+            display: flex;
+            gap: 3px;
+            height: 15px;
+            align-items: flex-end;
+        }
+
+        .bar {
+            width: 4px;
+            background: var(--secondary);
+            animation: bounce 1s infinite alternate;
+        }
+
+        .bar:nth-child(1) { animation-delay: 0.1s; height: 5px; }
+        .bar:nth-child(2) { animation-delay: 0.3s; height: 15px; }
+        .bar:nth-child(3) { animation-delay: 0.2s; height: 10px; }
+        .bar:nth-child(4) { animation-delay: 0.4s; height: 8px; }
+
+        @keyframes bounce {
+            0% { height: 3px; }
+            100% { height: 15px; }
+        }
+
+        /* --- Navigation --- */
+        nav {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(5, 5, 8, 0.85);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 12px 25px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            z-index: 1000;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.6);
+            width: 90%;
+            max-width: 1000px;
+        }
+
+        .nav-link {
+            color: var(--text-dim);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.85rem;
+            padding: 8px 16px;
+            border-radius: 12px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-link::before {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0; width: 100%; height: 2px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            transform: translateX(-100%);
+            transition: 0.3s;
+        }
+
+        .nav-link:hover::before, .nav-link.active::before {
+            transform: translateX(0);
+        }
+
+        .nav-link:hover, .nav-link.active {
+            color: var(--text-main);
+            background: rgba(255,255,255,0.05);
+            text-shadow: 0 0 10px rgba(255,255,255,0.3);
+        }
+
+        /* --- Page Container & Animations --- */
+        .page {
+            display: none;
+            padding: 160px 5% 100px;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .page.active {
+            display: block;
+            animation: scaleIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes scaleIn {
+            0% { opacity: 0; transform: scale(0.95) translateY(20px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* --- Typography --- */
+        .hero-title {
+            font-size: 5.5rem;
+            font-weight: 800;
+            line-height: 1;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            background: linear-gradient(to right, #fff, var(--secondary), var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: pulseGlow 3s infinite alternate;
+        }
+
+        @keyframes pulseGlow {
+            0% { text-shadow: 0 0 20px rgba(99, 102, 241, 0); }
+            100% { text-shadow: 0 0 30px rgba(99, 102, 241, 0.2); }
+        }
+
+        .subtitle {
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--secondary);
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            letter-spacing: 2px;
+            display: inline-block;
+            border-right: 2px solid var(--secondary);
+            white-space: nowrap;
+            overflow: hidden;
+            animation: typing 3s steps(40, end), blink-caret .75s step-end infinite;
+        }
+
+        @keyframes typing { from { width: 0 } to { width: 100% } }
+        @keyframes blink-caret { from, to { border-color: transparent } 50% { border-color: var(--secondary); } }
+
+        .section-header {
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 50px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            text-transform: uppercase;
+        }
+        
+        .section-header i { color: var(--primary); }
+
+        /* --- Cards --- */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 30px;
+        }
+
+        .card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 35px;
+            backdrop-filter: blur(12px);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%; width: 50%; height: 100%;
+            background: linear-gradient(to right, transparent, rgba(255,255,255,0.05), transparent);
+            transform: skewX(-20deg);
+            transition: 0.5s;
+        }
+
+        .card:hover::after { left: 150%; }
+
+        .card:hover {
+            transform: translateY(-10px) scale(1.02);
+            border-color: var(--primary);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.6), 0 0 20px var(--primary-glow) inset;
+        }
+
+        .card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .card h3 i {
+            color: var(--secondary);
+            font-size: 1.8rem;
+            background: rgba(14, 165, 233, 0.1);
+            padding: 10px;
+            border-radius: 10px;
+        }
+
+        .card-list { list-style: none; }
+        .card-list li {
+            margin-bottom: 15px;
+            color: var(--text-dim);
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            font-size: 1rem;
+            font-weight: 500;
+        }
+        .card-list li i { color: var(--primary); font-size: 0.9rem; }
+
+        /* --- Buttons --- */
+        .btn {
+            display: inline-block;
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            color: #fff;
+            padding: 18px 40px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            border: none;
+            transition: 0.4s;
+            text-transform: uppercase;
+            position: relative;
+            z-index: 1;
+            cursor: pointer;
+        }
+        
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            border-radius: 50px;
+            background: linear-gradient(45deg, var(--secondary), var(--primary));
+            z-index: -1;
+            transition: 0.4s;
+            opacity: 0;
+        }
+
+        .btn:hover::before { opacity: 1; }
+        .btn:hover {
+            box-shadow: 0 0 30px var(--primary-glow);
+            transform: scale(1.05) translateY(-3px);
+        }
+
+        /* Lists for heavy text pages */
+        .heavy-list { margin-top: 20px; }
+        .heavy-list li {
+            background: rgba(255,255,255,0.02);
+            border: 1px solid var(--border);
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+        }
+        .heavy-list li strong {
+            color: var(--secondary);
+            font-size: 1.2rem;
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="particles"></div>
+
+    <!-- Music Player -->
+    <div class="music-player">
+        <!-- Hidden Audio Element (Royalty free cyberpunk synth loop) -->
+        <audio id="bgMusic" loop>
+            <source src="https://assets.mixkit.co/music/preview/mixkit-cyberpunk-city-112.mp3" type="audio/mpeg">
+        </audio>
+        <div style="font-family: 'JetBrains Mono'; font-size: 0.8rem; color: var(--text-dim);">
+            SYSTEM_AUDIO
+        </div>
+        <div class="music-visualizer" id="visualizer" style="opacity: 0;">
+            <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
+        </div>
+        <button class="music-btn" onclick="toggleMusic()" id="musicToggleBtn">
+            <i class="fa-solid fa-play"></i>
+        </button>
+    </div>
+
+    <!-- 9-PAGE NAVIGATION -->
+    <nav>
+        <a href="#" class="nav-link active" onclick="switchPage('home')">Home</a>
+        <a href="#" class="nav-link" onclick="switchPage('services')">Dev Services</a>
+        <a href="#" class="nav-link" style="color: var(--secondary);" onclick="switchPage('growth')">Growth Engine</a>
+        <a href="#" class="nav-link" onclick="switchPage('projects')">Projects</a>
+        <a href="#" class="nav-link" onclick="switchPage('tutoring')">Tutoring</a>
+        <a href="#" class="nav-link" onclick="switchPage('arsenal')">Arsenal</a>
+        <a href="#" class="nav-link" onclick="switchPage('security')">Security Ops</a>
+        <a href="#" class="nav-link" onclick="switchPage('faq')">FAQ</a>
+        <a href="#" class="nav-link" onclick="switchPage('terms')">T.O.S.</a>
+        <a href="#" class="nav-link" onclick="switchPage('contact')">Connect</a>
+    </nav>
+
+    <!-- PAGE 1: HOME -->
+    <section id="home" class="page active">
+        <div style="text-align: center; margin-top: 5vh; animation: float 6s ease-in-out infinite;">
+            <div style="display: inline-block; background: rgba(14, 165, 233, 0.1); padding: 10px 25px; border-radius: 30px; margin-bottom: 25px; border: 1px solid var(--secondary); color: var(--secondary); font-weight: 800; letter-spacing: 2px;">
+                <i class="fa-solid fa-bolt"></i> JS STUDIOS INITIALIZED
+            </div>
+            <h1 class="hero-title">JAHANZEB</h1>
+            <div class="subtitle">Architect / Developer / Growth Specialist</div>
+            <p style="max-width: 700px; margin: 0 auto 50px; color: var(--text-dim); font-size: 1.2rem; line-height: 1.8;">
+                Deploying high-tier digital infrastructure, writing flawless Luau & Python logic, and executing absolute viral growth strategies. The entire network is under control.
+            </p>
+            <div style="display: flex; gap: 20px; justify-content: center; flex-wrap: wrap;">
+                <button class="btn" onclick="switchPage('services')"><i class="fa-solid fa-terminal"></i> Enter System</button>
+                <button class="btn" style="background: transparent; border: 2px solid var(--secondary);" onclick="switchPage('growth')"><i class="fa-solid fa-rocket"></i> View Growth</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- PAGE 2: DEV SERVICES -->
+    <section id="services" class="page">
+        <h2 class="section-header"><i class="fa-solid fa-code"></i> Engineering & Logic</h2>
+        <div class="grid">
+            <div class="card">
+                <h3><i class="fa-brands fa-python"></i> Backend & Logic</h3>
+                <ul class="card-list">
+                    <li><i class="fa-solid fa-chevron-right"></i> Python Backend Automation</li>
+                    <li><i class="fa-solid fa-chevron-right"></i> C & C++ Software Dev</li>
+                    <li><i class="fa-solid fa-chevron-right"></i> Custom AI Script Integration</li>
+                    <li><i class="fa-solid fa-chevron-right"></i> AI Logic Optimization & Debugging</li>
+                </ul>
+            </div>
+            <div class="card">
+                <h3><i class="fa-solid fa-gamepad"></i> Game Systems</h3>
+                <ul class="card-list">
+                    <li><i class="fa-solid fa-chevron-right"></i> Advanced Lua & Luau Scripting</li>
+                    <li><i class="fa-solid fa-chevron-right"></i> Roblox Toolbox Refactoring</li>
+                    <li><i class="fa-solid fa-chevron-right"></i> Anti-Cheat & Exploit Patching</li>
+                    <li><i class="fa-solid fa-chevron-right"></i> Complex Minigame Frameworks</li>
+                </ul>
+            </div>
+            <div class="card">
+                <h3><i class="fa-solid fa-pen-ruler"></i> Interface & Design</h3>
+                <ul class="card-list">
+                    <li><i class="fa-solid fa-chevron-right"></i> Custom UI & UX Design</li>
+                    <li><i class="fa-solid fa-chevron-right"></i> HTML/CSS Web Design</li>
+                    <li><i class="fa-solid fa-chevron-right"></i> Roblox GFX & 3D Rendering</li>
+                    <li><i class="fa-solid fa-chevron-right"></i> CTR-Optimized Thumbnails</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- PAGE 3: GROWTH ENGINE (MASSIVE EXPANSION) -->
+    <section id="growth" class="page">
+        <h2 class="section-header" style="color: var(--secondary);"><i class="fa-solid fa-arrow-trend-up"></i> The Growth Engine</h2>
+        <p style="font-size: 1.2rem; color: var(--text-dim); margin-bottom: 40px; max-width: 800px;">
+            This isn't organic waiting. This is algorithmic manipulation and targeted boosting. Here is the full list of services to skyrocket your socials and games.
+        </p>
+        <div class="grid">
+            <div class="card" style="border-color: #00f2fe; box-shadow: 0 0 20px rgba(0, 242, 254, 0.1);">
+                <h3><i class="fa-brands fa-tiktok" style="color: #00f2fe; background: transparent;"></i> Social Media Scale</h3>
+                <ul class="card-list">
+                    <li><i class="fa-solid fa-fire"></i> <strong>TikTok:</strong> Massive Follower & View Injections</li>
+                    <li><i class="fa-solid fa-fire"></i> <strong>YouTube:</strong> Sub & Watch-Time Growth</li>
+                    <li><i class="fa-solid fa-fire"></i> <strong>Twitch:</strong> Live Viewer Bots & Follower Boosts</li>
+                    <li><i class="fa-solid fa-fire"></i> <strong>Twitter (X):</strong> Retweet & Engagement Farming</li>
+                    <li><i class="fa-solid fa-fire"></i> <strong>Instagram:</strong> Targeted Follower Campaigns</li>
+                </ul>
+            </div>
+            
+            <div class="card" style="border-color: #ef4444; box-shadow: 0 0 20px rgba(239, 68, 68, 0.1);">
+                <h3><i class="fa-solid fa-cube" style="color: #ef4444; background: transparent;"></i> Roblox Boosting</h3>
+                <ul class="card-list">
+                    <li><i class="fa-solid fa-caret-up"></i> Follower Botting & Fast Delivery</li>
+                    <li><i class="fa-solid fa-caret-up"></i> Mass Group Joins & Fund Funneling</li>
+                    <li><i class="fa-solid fa-caret-up"></i> Game Like & Favorite Boosting</li>
+                    <li><i class="fa-solid fa-caret-up"></i> Concurrent Player Injections</li>
+                    <li><i class="fa-solid fa-caret-up"></i> Exclusive RoPro Like Services</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- PAGE 4: PROJECTS -->
+    <section id="projects" class="page">
+        <h2 class="section-header"><i class="fa-solid fa-folder-tree"></i> Active Deployments</h2>
+        <div class="grid">
+            <div class="card">
+                <h3>Bored Huh</h3>
+                <p style="color: var(--text-dim); margin-bottom: 20px; line-height: 1.6;">A fully realized, comprehensive minigame experience built entirely from the ground up using advanced Luau scripting methodologies.</p>
+                <div style="display: flex; gap: 10px; margin-top: auto;">
+                    <span style="background: rgba(255,255,255,0.1); padding: 5px 12px; border-radius: 8px; font-size: 0.8rem;">Luau</span>
+                    <span style="background: rgba(255,255,255,0.1); padding: 5px 12px; border-radius: 8px; font-size: 0.8rem;">Game Dev</span>
+                </div>
+            </div>
+            <div class="card">
+                <h3>ceo_helper.py</h3>
+                <p style="color: var(--text-dim); margin-bottom: 20px; line-height: 1.6;">An automated backend utility designed to interface directly with generative AI frameworks for streamlined workflow execution.</p>
+                <div style="display: flex; gap: 10px; margin-top: auto;">
+                    <span style="background: rgba(255,255,255,0.1); padding: 5px 12px; border-radius: 8px; font-size: 0.8rem;">Python</span>
+                    <span style="background: rgba(255,255,255,0.1); padding: 5px 12px; border-radius: 8px; font-size: 0.8rem;">AI API</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PAGE 5: TUTORING -->
+    <section id="tutoring" class="page">
+        <h2 class="section-header"><i class="fa-solid fa-chalkboard-user"></i> 1-ON-1 Tutoring</h2>
+        <div class="grid">
+            <div class="card">
+                <h3><i class="fa-brands fa-python"></i> Python Domination</h3>
+                <p style="color: var(--text-dim);">From zero to automation. Learn how to write scripts that do your work for you. APIs, bots, and backend mastery.</p>
+            </div>
+            <div class="card">
+                <h3><i class="fa-solid fa-gamepad"></i> Luau & Roblox</h3>
+                <p style="color: var(--text-dim);">Stop relying on free models. Learn client-server architecture, DataStores, and how to write un-exploitable game logic.</p>
+            </div>
+            <div class="card">
+                <h3><i class="fa-solid fa-globe"></i> Web Architecture</h3>
+                <p style="color: var(--text-dim);">Learn HTML, CSS, and JS to build sick interfaces and portfolios just like this one.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- PAGE 6: ARSENAL (Tech Stack) -->
+    <section id="arsenal" class="page">
+        <h2 class="section-header"><i class="fa-solid fa-microchip"></i> The Arsenal</h2>
+        <ul class="heavy-list">
+            <li>
+                <strong>Languages</strong>
+                <span>Python, Luau, C, C++, JavaScript, HTML5, CSS3, PowerShell.</span>
+            </li>
+            <li>
+                <strong>Software & Engines</strong>
+                <span>Roblox Studio, Visual Studio Code, VirtualBox (Windows 11 VM Configs), Git.</span>
+            </li>
+            <li>
+                <strong>Design</strong>
+                <span>Blender (3D Rendering), Photoshop (Thumbnails & UI), Figma.</span>
+            </li>
+        </ul>
+    </section>
+
+    <!-- PAGE 7: SECURITY OPS -->
+    <section id="security" class="page">
+        <h2 class="section-header" style="color: var(--accent);"><i class="fa-solid fa-user-secret"></i> Security & Research</h2>
+        <div class="grid">
+            <div class="card" style="border-color: var(--accent);">
+                <h3 style="color: var(--accent);"><i class="fa-solid fa-bug" style="color: var(--accent);"></i> Vulnerability Research</h3>
+                <ul class="card-list">
+                    <li><i class="fa-solid fa-skull"></i> Virus & Keylogger Research Tools</li>
+                    <li><i class="fa-solid fa-skull"></i> Exploit Testing & "Brainrot" Script Analysis</li>
+                    <li><i class="fa-solid fa-skull"></i> Tsunami Script Testing (Fly/TP)</li>
+                </ul>
+            </div>
+            <div class="card">
+                <h3><i class="fa-solid fa-gavel"></i> Moderation & Assets</h3>
+                <ul class="card-list">
+                    <li><i class="fa-solid fa-shield"></i> Mass Account & Social Reporting</li>
+                    <li><i class="fa-solid fa-shield"></i> Professional Game Moderation Vetting</li>
+                    <li><i class="fa-solid fa-shield"></i> CS2 Skin & Gift Card Voucher Sourcing</li>
+                    <li><i class="fa-solid fa-shield"></i> Robux Reward App Exploitation</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- PAGE 8: FAQ -->
+    <section id="faq" class="page">
+        <h2 class="section-header"><i class="fa-solid fa-circle-question"></i> F.A.Q.</h2>
+        <ul class="heavy-list">
+            <li>
+                            </li>
+            <li>
+                <strong>How fast is the Growth Delivery?</strong>
+                <span>Depends on the package. TikTok and Roblox followers can be injected almost instantly. YouTube watch-time takes organic simulation over a few days.</span>
+            </li>
+            <li>
+                <strong>Can you teach me how to make a Roblox Game?</strong>
+                <span>Absolutely. Check the Tutoring page. Hit my Discord and we can set up a curriculum for you.</span>
+            </li>
+        </ul>
+    </section>
+
+    <!-- PAGE 9: T.O.S. -->
+    <section id="terms" class="page">
+        <h2 class="section-header"><i class="fa-solid fa-file-contract"></i> Master Agreement</h2>
+        <div style="background: rgba(0,0,0,0.5); padding: 40px; border-left: 5px solid var(--primary); border-radius: 0 15px 15px 0;">
+            <h3 style="color: #fff; margin-bottom: 20px; font-size: 1.5rem;">Section 1: Complete Developer Autonomy</h3>
+            <p style="color: var(--text-dim); margin-bottom: 30px; font-size: 1.1rem; line-height: 1.7;">
+                By hiring JS Studios, you surrender technical micromanagement. I use the tools necessary to win. This includes AI generation, open-source libraries, and standard platform toolboxes. Unless you state "100% Manual Code" BEFORE paying, you cannot contest the methods used.
+            </p>
+            <h3 style="color: #fff; margin-bottom: 20px; font-size: 1.5rem;">Section 2: The Final Product</h3>
+            <p style="color: var(--text-dim); font-size: 1.1rem; line-height: 1.7;">
+                Delivery is final when the requested features function as intended. We do not argue over the internal structure if the system is running at max efficiency.
+            </p>
+        </div>
+    </section>
+
+    <!-- PAGE 10: CONTACT -->
+    <section id="contact" class="page">
+        <div style="text-align: center; margin-top: 5vh;">
+            <h2 class="hero-title" style="font-size: 4rem;">CONNECT</h2>
+            <p style="color: var(--text-dim); margin-bottom: 60px; font-size: 1.2rem;">System is online. Ready for commission.</p>
+            
+            <div style="display: flex; justify-content: center; gap: 30px; flex-wrap: wrap;">
+                <div class="card" style="width: 350px; cursor: pointer;" onclick="copyDiscord()">
+                    <i class="fa-brands fa-discord" style="font-size: 4rem; color: #5865F2; margin-bottom: 20px;"></i>
+                    <h3 style="justify-content: center; font-size: 2rem;">jsstudios12</h3>
+                    <p style="color: var(--primary); font-weight: bold; margin-top: 15px; text-transform: uppercase;">[ Click to Copy ]</p>
+                </div>
+
+                <a href="https://www.roblox.com/users/profile?username=Jahan7867" target="_blank" style="text-decoration: none;">
+                    <div class="card" style="width: 350px;">
+                        <i class="fa-solid fa-gamepad" style="font-size: 4rem; color: #fff; margin-bottom: 20px;"></i>
+                        <h3 style="justify-content: center; font-size: 2rem; color: #fff;">Jahan7867</h3>
+                        <p style="color: var(--secondary); font-weight: bold; margin-top: 15px; text-transform: uppercase;">[ View Profile ]</p>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // --- Page Switching Logic ---
+        function switchPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+
+            const targetPage = document.getElementById(pageId);
+            targetPage.classList.add('active');
+            
+            // Re-trigger animation by cloning and replacing
+            const clone = targetPage.cloneNode(true);
+            targetPage.parentNode.replaceChild(clone, targetPage);
+            
+            if(event) {
+                event.target.classList.add('active');
+            }
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // --- Music Player Logic ---
+        const audio = document.getElementById("bgMusic");
+        const btn = document.getElementById("musicToggleBtn");
+        const vis = document.getElementById("visualizer");
+        let isPlaying = false;
+
+        audio.volume = 0.3; // Keep it chill
+
+        function toggleMusic() {
+            if(isPlaying) {
+                audio.pause();
+                btn.innerHTML = '<i class="fa-solid fa-play"></i>';
+                vis.style.opacity = '0';
+                isPlaying = false;
+            } else {
+                audio.play();
+                btn.innerHTML = '<i class="fa-solid fa-pause"></i>';
+                vis.style.opacity = '1';
+                isPlaying = true;
+            }
+        }
+
+        // --- Copy Logic ---
+        function copyDiscord() {
+            navigator.clipboard.writeText('jsstudios12').then(() => {
+                const btnText = event.currentTarget.querySelector('p');
+                const originalText = btnText.innerText;
+                btnText.innerText = '[ COPIED TO CLIPBOARD ]';
+                btnText.style.color = '#10b981';
+                setTimeout(() => {
+                    btnText.innerText = originalText;
+                    btnText.style.color = 'var(--primary)';
+                }, 2000);
+            });
+        }
+    </script>
+</body>
+</html>
